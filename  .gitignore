@@ -1,0 +1,16 @@
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Docker
+.docker_data/
+postgres_data/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# System-specific
+.gemini/

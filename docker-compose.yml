@@ -1,0 +1,50 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: claimlens-postgres
+    environment:
+      POSTGRES_DB: claimlens
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./database/init:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d claimlens"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build: ./claimlens-backend
+    container_name: claimlens-backend
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/claimlens
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: postgres
+      JWT_SECRET: your-secret-key-that-should-be-at-least-256-bits-long-for-hs256!
+      # We put the CORS config here so the frontend can hit it
+      ALLOWED_ORIGINS: http://localhost:5173
+    ports:
+      - "8080:8080"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8080/actuator/health | grep UP || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  frontend:
+    build: ./claimlens-frontend
+    container_name: claimlens-frontend
+    depends_on:
+      - backend
+    ports:
+      - "5173:80"
+
+volumes:
+  postgres_data:

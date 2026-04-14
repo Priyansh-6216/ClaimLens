@@ -1,0 +1,28 @@
+spring:
+  application:
+    name: claimlens-backend
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/claimlens}
+    username: ${SPRING_DATASOURCE_USERNAME:postgres}
+    password: ${SPRING_DATASOURCE_PASSWORD:postgres}
+  jpa:
+    hibernate:
+      # Use validate so it doesn't overwrite our custom schema
+      ddl-auto: validate
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: true
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+  jackson:
+    default-property-inclusion: non_null
+
+server:
+  port: 8080
+
+jwt:
+  secret: ${JWT_SECRET:dfjd823hjd#8jd8f23jdf8#98dj#89dj2j9dj3#j92dj89d}
+  expiration: 86400000 # 24 hours
+
+cors:
+  allowed-origins: ${ALLOWED_ORIGINS:http://localhost:5173}
